@@ -274,7 +274,7 @@
         var packs = {
           'renpy.wasm': { files: ['renpy.wasm.gz'], gz: true, type: 'application/wasm', size: 23894229 },
           'renpy.data': { files: ['renpy.data.gz'], gz: true, type: 'application/octet-stream', size: 13992445 },
-          'game.zip': { files: ["game-v3.part0", "game-v3.part1", "game-v3.part2", "game-v3.part3", "game-v3.part4"], type: 'application/zip', size: 18658276 }
+          'game.zip': { files: ["game-v4.part0", "game-v4.part1", "game-v4.part2", "game-v4.part3", "game-v4.part4"], type: 'application/zip', size: 18658259 }
         };
         window.fetch = function (input, init) {
           var name = String(input && input.url || input).split(/[?#]/)[0].split('/').pop(), p = packs[name];
@@ -293,6 +293,34 @@
       window.gameZipURL = 'game.zip';
       if (navigator.serviceWorker && !navigator.serviceWorker.controller) navigator.serviceWorker.register('./service-worker.js', { updateViaCache: 'all' });
 
+  </script>
+  <script>
+    // 切到別的 App 時暫停聲音，回來時恢復。iPhone 有時要碰一下螢幕才准許播放，所以下一次點擊會再試一次
+    (function () {
+      var need = false, busy = false;
+      function ctx() { return window.renpyAudio && window.renpyAudio.context; }
+      function check() {
+        var c = ctx(); if (!c) return;
+        var t = c.currentTime;
+        setTimeout(function () { need = document.hidden || c.state !== 'running' || c.currentTime <= t; }, 500);
+      }
+      function wake(touched) {
+        var c = ctx(); if (!c || busy || document.hidden) return;
+        if (touched && !need && c.state === 'running') return;
+        busy = true;
+        setTimeout(function () { busy = false; }, 400);
+        // 有時狀態顯示播放中卻沒聲音，先暫停再播放才會真的恢復
+        if (touched && c.state === 'running') c.suspend();
+        c.resume().catch(function () {});
+        check();
+      }
+      function away() { var c = ctx(); need = true; if (c && c.state === 'running') c.suspend().catch(function () {}); }
+      document.addEventListener('visibilitychange', function () { document.hidden ? away() : wake(false); });
+      window.addEventListener('pagehide', away);
+      window.addEventListener('pageshow', function () { wake(false); });
+      window.addEventListener('focus', function () { wake(false); });
+      ['touchend', 'pointerup', 'click', 'keydown'].forEach(function (n) { window.addEventListener(n, function () { wake(true); }, true); });
+    })();
   </script>
   <script src="renpy-pre.js"></script>
   <script async type="text/javascript" src="renpy.js"></script>
