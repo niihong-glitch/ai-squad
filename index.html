@@ -251,7 +251,7 @@
         var packs = {
           'renpy.wasm': { files: ['renpy.wasm.gz'], gz: true, type: 'application/wasm', size: 23894229 },
           'renpy.data': { files: ['renpy.data.gz'], gz: true, type: 'application/octet-stream', size: 13992445 },
-          'game.zip': { files: ["game.zip.part0", "game.zip.part1", "game.zip.part2"], type: 'application/zip', size: 13199909 }
+          'game.zip': { files: ["game-v2.part0", "game-v2.part1", "game-v2.part2"], type: 'application/zip', size: 13212266 }
         };
         window.fetch = function (input, init) {
           var name = String(input && input.url || input).split(/[?#]/)[0].split('/').pop(), p = packs[name];
